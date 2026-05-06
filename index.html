@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Física Interativa: Forças e Gravidade</title>
+    <style>
+        /* Estilos Unificados */
+        :root { 
+            --primary: #2563eb; 
+            --accent: #6366f1;
+            --bg: #0f172a; 
+            --card: #1e293b; 
+            --text: #f1f5f9;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px; 
+            line-height: 1.6; 
+        }
+
+        .container { max-width: 1000px; margin: auto; }
+        header { text-align: center; padding: 40px 0; }
+        
+        h1 { color: #fff; margin-bottom: 10px; }
+        .divider { border-bottom: 2px solid #334155; margin: 40px 0; }
+
+        /* Grid e Cards */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 20px; 
+            margin-bottom: 40px; 
+        }
+
+        .card { 
+            background: var(--card); 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid #334155;
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        .formula { 
+            font-family: monospace; 
+            background: #0f172a; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            color: #818cf8;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        /* Simuladores */
+        .simulator { 
+            background: #1e293b; 
+            padding: 30px; 
+            border-radius: 20px; 
+            text-align: center; 
+            border: 2px solid #334155;
+            margin-bottom: 40px;
+        }
+
+        /* Elementos Animados */
+        #box { width: 80px; height: 80px; background: #fbbf24; margin: 20px auto; transition: transform 0.1s; border: 2px solid #d97706; position: relative; }
+        .vector { position: absolute; height: 4px; background: #ef4444; top: 50%; transform: translateY(-50%); }
+        
+        #planet-display { 
+            width: 120px; height: 120px; border-radius: 50%; 
+            margin: 20px auto; 
+            background: radial-gradient(circle, #3b82f6, #1d4ed8); 
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); 
+            transition: 0.5s; 
+        }
+
+        .controls { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; margin: 20px 0; }
+        input, select { padding: 10px; border-radius: 8px; border: none; background: #334155; color: white; }
+        input[type="range"] { width: 100%; max-width: 400px; }
+        
+        .result-text { font-size: 1.5em; font-weight: bold; color: #4ade80; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- PARTE 1: TIPOS DE FORÇAS -->
+        <header>
+            <h1>Tipos de Forças na Física</h1>
+            <p>Conceitos fundamentais da dinâmica.</p>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h3>🍎 Força Peso</h3>
+                <p>Atração gravitacional.<br><span class="formula">P = m · g</span></p>
+            </div>
+            <div class="card">
+                <h3>🧱 Força Normal</h3>
+                <p>Suporte de superfícies.<br><span class="formula">N = P</span></p>
+            </div>
+            <div class="card">
+                <h3>🛷 Força de Atrito</h3>
+                <p>Oposição ao movimento.<br><span class="formula">Fat = μ · N</span></p>
+            </div>
+        </div>
+
+        <section class="simulator">
+            <h2>Simulador de Força Aplicada</h2>
+            <div id="box"><div id="vector-arrow" class="vector"></div></div>
+            <p>Força Aplicada: <span id="force-val">0</span> N</p>
+            <input type="range" id="force-slider" min="-100" max="100" value="0">
+            <p id="feedback">Repouso.</p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- PARTE 2: GRAVIDADE INTERPLANETÁRIA -->
+        <header>
+            <h1>Laboratório de Gravidade</h1>
+            <p>Explore seu peso em outros mundos.</p>
+        </header>
+
+        <section class="simulator">
+            <h2>Simulador Interplanetário</h2>
+            <div id="planet-display"></div>
+            
+            <div class="controls">
+                <div>
+                    <label>Sua Massa (kg): </label>
+                    <input type="number" id="mass-input" value="70" min="1">
+                </div>
+                <div>
+                    <label>Planeta: </label>
+                    <select id="planet-selector">
+                        <option value="9.8" data-color="radial-gradient(circle, #3b82f6, #1d4ed8)">Terra (9.8 m/s²)</option>
+                        <option value="1.6" data-color="radial-gradient(circle, #94a3b8, #475569)">Lua (1.6 m/s²)</option>
+                        <option value="3.7" data-color="radial-gradient(circle, #ef4444, #991b1b)">Marte (3.7 m/s²)</option>
+                        <option value="24.8" data-color="radial-gradient(circle, #fbbf24, #92400e)">Júpiter (24.8 m/s²)</option>
+                    </select>
+                </div>
+            </div>
+            <p class="result-text">Seu peso seria: <span id="weight-result">686</span> N</p>
+        </section>
+    </div>
+
+    <script>
+        // Lógica do Simulador de Força (Caixa)
+        const slider = document.getElementById('force-slider');
+        const box = document.getElementById('box');
+        const arrow = document.getElementById('vector-arrow');
+        const valDisplay = document.getElementById('force-val');
+        const feedback = document.getElementById('feedback');
+
+        slider.addEventListener('input', (e) => {
+            const force = parseInt(e.target.value);
+            valDisplay.innerText = force;
+            const width = Math.abs(force);
+            arrow.style.width = width + 'px';
+            arrow.style.left = force > 0 ? '-'+width+'px' : '80px';
+            
+            if(Math.abs(force) > 30) {
+                box.style.transform = `translateX(${force * 0.5}px)`;
+                feedback.innerText = "Movimento detectado!";
+                feedback.style.color = "#4ade80";
+            } else {
+                box.style.transform = `translateX(0)`;
+                feedback.innerText = force === 0 ? "Repouso." : "Atrito impedindo o movimento.";
+                feedback.style.color = "white";
+            }
+        });
+
+        // Lógica do Simulador de Gravidade
+        const massInput = document.getElementById('mass-input');
+        const planetSelector = document.getElementById('planet-selector');
+        const weightResult = document.getElementById('weight-result');
+        const planetDisplay = document.getElementById('planet-display');
+
+        function updateWeight() {
+            const mass = parseFloat(massInput.value) || 0;
+            const gravity = parseFloat(planetSelector.value);
+            const weight = (mass * gravity).toFixed(1);
+            weightResult.innerText = weight;
+            
+            const selectedOption = planetSelector.options[planetSelector.selectedIndex];
+            planetDisplay.style.background = selectedOption.getAttribute('data-color');
+        }
+
+        massInput.addEventListener('input', updateWeight);
+        planetSelector.addEventListener('change', updateWeight);
+    </script>
+</body>
+</html>
+
