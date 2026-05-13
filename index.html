@@ -182,7 +182,7 @@
         .controls { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; margin: 20px 0; }
         input, select { padding: 10px; border-radius: 8px; border: none; background: #334155; color: white; font-size: 1rem; }
         input[type="range"] { width: 100%; max-width: 400px; }
-        input[type="number"] { width: 100px; text-align: center; }
+        input[type="number"] { width: 120px; text-align: center; }
         
         .result-text { font-size: 1.5em; font-weight: bold; color: #4ade80; }
     </style>
@@ -193,9 +193,9 @@
         
         <!-- Menu de Navegação por Abas -->
         <nav class="tabs">
-            <button class="tab-btn active" onclick="switchTab('conceitos')">📖 O que é Força?</button>
-            <button class="tab-btn" onclick="switchTab('laboratorio')">🧪 Laboratório Clássico</button>
-            <button class="tab-btn" onclick="switchTab('desafio')">🐘 Desafio dos Animais</button>
+            <button class="tab-btn active" onclick="switchTab(event, 'conceitos')">📖 O que é Força?</button>
+            <button class="tab-btn" onclick="switchTab(event, 'laboratorio')">🧪 Laboratório Clássico</button>
+            <button class="tab-btn" onclick="switchTab(event, 'desafio')">🐘 Desafio dos Animais</button>
         </nav>
 
         <!-- ABA 1: CONCEITOS EXPLICATIVOS -->
@@ -240,7 +240,7 @@
             </div>
         </div>
 
-        <!-- ABA 2: LABORATÓRIO CLÁSSICO (CÓDIGO ORIGINAL) -->
+        <!-- ABA 2: LABORATÓRIO CLÁSSICO -->
         <div id="laboratorio" class="tab-content">
             <header>
                 <h1>Tipos de Forças na Física</h1>
@@ -300,7 +300,7 @@
             </section>
         </div>
 
-        <!-- ABA 3: NOVO SIMULADOR DE ANIMAIS -->
+        <!-- ABA 3: SIMULADOR DE ANIMAIS -->
         <div id="desafio" class="tab-content">
             <header>
                 <h1>Quem Consegue Mover a Casa?</h1>
@@ -352,13 +352,21 @@
     </div>
 
     <script>
+        // Inicialização global segura após o carregamento do DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            updateWeight();
+            calculateAnimalChallenge();
+        });
+
         // Sistema de Abas (Navegação)
-        function switchTab(tabId) {
+        function switchTab(event, tabId) {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             
             document.getElementById(tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
 
             if(tabId === 'desafio') {
                 calculateAnimalChallenge();
@@ -372,23 +380,25 @@
         const valDisplay = document.getElementById('force-val');
         const feedback = document.getElementById('feedback');
 
-        slider.addEventListener('input', (e) => {
-            const force = parseInt(e.target.value);
-            valDisplay.innerText = force;
-            const width = Math.abs(force);
-            arrow.style.width = width + 'px';
-            arrow.style.left = force > 0 ? '-'+width+'px' : '80px';
-            
-            if(Math.abs(force) > 30) {
-                box.style.transform = `translateX(${force * 0.5}px)`;
-                feedback.innerText = "Movimento detectado!";
-                feedback.style.color = "#4ade80";
-            } else {
-                box.style.transform = `translateX(0)`;
-                feedback.innerText = force === 0 ? "Repouso." : "Atrito impedindo o movimento.";
-                feedback.style.color = "white";
-            }
-        });
+        if(slider) {
+            slider.addEventListener('input', (e) => {
+                const force = parseInt(e.target.value);
+                valDisplay.innerText = force;
+                const width = Math.abs(force);
+                arrow.style.width = width + 'px';
+                arrow.style.left = force > 0 ? '-'+width+'px' : '80px';
+                
+                if(Math.abs(force) > 30) {
+                    box.style.transform = `translateX(${force * 0.5}px)`;
+                    feedback.innerText = "Movimento detectado!";
+                    feedback.style.color = "#4ade80";
+                } else {
+                    box.style.transform = `translateX(0)`;
+                    feedback.innerText = force === 0 ? "Repouso." : "Atrito impedindo o movimento.";
+                    feedback.style.color = "white";
+                }
+            });
+        }
 
         // Lógica do Simulador de Gravidade
         const massInput = document.getElementById('mass-input');
@@ -397,6 +407,7 @@
         const planetDisplay = document.getElementById('planet-display');
 
         function updateWeight() {
+            if(!massInput || !planetSelector) return;
             const mass = parseFloat(massInput.value) || 0;
             const gravity = parseFloat(planetSelector.value);
             const weight = (mass * gravity).toFixed(1);
@@ -406,11 +417,11 @@
             planetDisplay.style.background = selectedOption.getAttribute('data-color');
         }
 
-        massInput.addEventListener('input', updateWeight);
-        planetSelector.addEventListener('change', updateWeight);
+        if(massInput) massInput.addEventListener('input', updateWeight);
+        if(planetSelector) planetSelector.addEventListener('change', updateWeight);
 
 
-        // Lógica Exclusiva da Terceira Aba: Desafio dos Animais
+        // Lógica da Terceira Aba: Desafio dos Animais
         const houseMassInput = document.getElementById('house-mass');
         const interactiveHouse = document.getElementById('interactive-house');
 
@@ -422,49 +433,47 @@
         };
 
         function calculateAnimalChallenge() {
+            if(!houseMassInput) return;
             const mass = parseFloat(houseMassInput.value) || 0;
             const g = 9.8; 
-            const mu = 0.50; // Coeficiente de atrito estático
+            const mu = 0.50; 
             
-            // Força Peso da casa = Massa * Gravidade
             const weightForce = mass * g;
-            // Força de atrito estático limite = m * g * mu
             const forceRequired = Math.round(weightForce * mu);
 
             document.getElementById('required-force-text').innerText = forceRequired.toLocaleString('pt-BR');
 
-            let bestForce = 0;
             let winnersCount = 0;
 
-            // Avaliar o desempenho de cada entidade
             for (const [animal, maxForce] of Object.entries(animalForces)) {
                 const element = document.getElementById(`stat-${animal}`);
+                if(!element) continue;
                 const msgElement = element.querySelector('.status-msg');
                 
                 if (maxForce >= forceRequired) {
                     element.className = "stat-row success";
                     msgElement.innerHTML = `✔️ <strong>Sucesso!</strong> Este indivíduo consegue arrastar a casa sozinho.`;
                     winnersCount++;
-                    if (maxForce > bestForce) bestForce = maxForce;
                 } else {
                     element.className = "stat-row fail";
                     msgElement.innerHTML = `❌ <strong>Fracasso.</strong> Força insuficiente. Faltam ${(forceRequired - maxForce).toLocaleString('pt-BR')} N para iniciar o movimento.`;
                 }
             }
 
-            // Animação Visual da Casa baseada na maior força bem-sucedida
-            if(winnersCount > 0) {
-                interactiveHouse.style.left = "calc(100% - 150px)";
-                interactiveHouse.style.backgroundColor = "#4ade80"; // Verde para movimento livre
-                interactiveHouse.style.borderColor = "#15803d";
-            } else {
-                interactiveHouse.style.left = "50px";
-                interactiveHouse.style.backgroundColor = "#f43f5e"; // Vermelho estagnado
-                interactiveHouse.style.borderColor = "#be123c";
+            if(interactiveHouse) {
+                if(winnersCount > 0) {
+                    interactiveHouse.style.left = "calc(100% - 150px)";
+                    interactiveHouse.style.backgroundColor = "#4ade80"; 
+                    interactiveHouse.style.borderColor = "#15803d";
+                } else {
+                    interactiveHouse.style.left = "50px";
+                    interactiveHouse.style.backgroundColor = "#f43f5e"; 
+                    interactiveHouse.style.borderColor = "#be123c";
+                }
             }
         }
 
-        houseMassInput.addEventListener('input', calculateAnimalChallenge);
+        if(houseMassInput) houseMassInput.addEventListener('input', calculateAnimalChallenge);
     </script>
 </body>
 </html>
