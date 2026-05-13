@@ -161,6 +161,47 @@
             border-bottom: 35px solid #9f1239;
         }
 
+        /* Estruturas da Parede Interativa */
+        .wall-simulation-area {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 40px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wall-element {
+            width: 160px;
+            height: 200px;
+            background: linear-gradient(135deg, #64748b, #475569);
+            border: 4px solid #334155;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .wall-element.broken {
+            transform: skewX(15px) scaleY(0.4);
+            opacity: 0.4;
+            background: #334155;
+            border-style: dashed;
+        }
+
+        .wall-crack {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.7) 70%);
+            display: none;
+        }
+
+        .wall-element.broken .wall-crack {
+            display: block;
+        }
+
         .animal-stats {
             display: flex;
             flex-direction: column;
@@ -196,6 +237,7 @@
             <button class="tab-btn active" onclick="switchTab(event, 'conceitos')">📖 O que é Força?</button>
             <button class="tab-btn" onclick="switchTab(event, 'laboratorio')">🧪 Laboratório Clássico</button>
             <button class="tab-btn" onclick="switchTab(event, 'desafio')">🐘 Desafio dos Animais</button>
+            <button class="tab-btn" onclick="switchTab(event, 'soco')">🥊 Desafio do Soco</button>
         </nav>
 
         <!-- ABA 1: CONCEITOS EXPLICATIVOS -->
@@ -300,7 +342,7 @@
             </section>
         </div>
 
-        <!-- ABA 3: SIMULADOR DE ANIMAIS -->
+        <!-- ABA 3: SIMULADOR DE ANIMAIS (CASA) -->
         <div id="desafio" class="tab-content">
             <header>
                 <h1>Quem Consegue Mover a Casa?</h1>
@@ -349,13 +391,64 @@
             </section>
         </div>
 
+        <!-- ABA 4: NOVO SIMULADOR - QUEBRAR PAREDE NO SOCO -->
+        <div id="soco" class="tab-content">
+            <header>
+                <h1>Quem Quebra a Parede no Soco?</h1>
+                <p>Ajuste a massa da parede de concreto e teste se a energia do impacto de cada soco quebra a inércia estrutural.</p>
+            </header>
+
+            <section class="simulator">
+                <h2>Simulador de Impacto Cinético</h2>
+
+                <div class="controls">
+                    <div>
+                        <label>Massa da Parede (em kg): </label>
+                        <input type="number" id="wall-mass" value="200" min="10" step="10">
+                    </div>
+                </div>
+
+                <div class="wall-simulation-area">
+                    <div id="interactive-wall" class="wall-element">
+                        <div class="wall-crack"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <strong>Fórmula do Impacto Base:</strong> 
+                    <span class="formula">Ec = ½ · m · v²</span>
+                    <p>Energia Cinética Mínima necessária para colapso: <span id="required-energy-text" style="color:#fbbf24; font-weight:bold;">0</span> Joules.</p>
+                </div>
+
+                <div class="animal-stats">
+                    <div id="punch-human" class="stat-row">
+                        <strong>👨 Humano Treinado (Boxeador):</strong> Energia do Soco ≈ <strong>400 J</strong> (Veloz, mas pouca massa)
+                        <div class="punch-status"></div>
+                    </div>
+                    <div id="punch-lion" class="stat-row">
+                        <strong>🦁 Leão Africano (Patada):</strong> Energia do Impacto ≈ <strong>1.800 J</strong> (Muita aceleração muscular)
+                        <div class="punch-status"></div>
+                    </div>
+                    <div id="punch-gorilla" class="stat-row">
+                        <strong>🦍 Gorila das Montanhas:</strong> Energia do Soco ≈ <strong>4.500 J</strong> (Braço extremamente denso)
+                        <div class="punch-status"></div>
+                    </div>
+                    <div id="punch-bear" class="stat-row">
+                        <strong>🐻 Urso Polar (Patada Frontal):</strong> Energia Máxima ≈ <strong>11.000 J</strong> (Massa corporal esmagadora)
+                        <div class="punch-status"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
     </div>
 
     <script>
-        // Inicialização global segura após o carregamento do DOM
+        // Inicialização segura das lógicas após o carregamento completo do DOM
         document.addEventListener('DOMContentLoaded', () => {
             updateWeight();
             calculateAnimalChallenge();
+            calculatePunchChallenge();
         });
 
         // Sistema de Abas (Navegação)
@@ -370,6 +463,8 @@
 
             if(tabId === 'desafio') {
                 calculateAnimalChallenge();
+            } else if(tabId === 'soco') {
+                calculatePunchChallenge();
             }
         }
 
@@ -414,14 +509,14 @@
             weightResult.innerText = weight;
             
             const selectedOption = planetSelector.options[planetSelector.selectedIndex];
-            planetDisplay.style.background = selectedOption.getAttribute('data-color');
+            if(planetDisplay) planetDisplay.style.background = selectedOption.getAttribute('data-color');
         }
 
         if(massInput) massInput.addEventListener('input', updateWeight);
         if(planetSelector) planetSelector.addEventListener('change', updateWeight);
 
 
-        // Lógica da Terceira Aba: Desafio dos Animais
+        // Lógica do Desafio dos Animais (Mover a Casa)
         const houseMassInput = document.getElementById('house-mass');
         const interactiveHouse = document.getElementById('interactive-house');
 
@@ -452,11 +547,11 @@
                 
                 if (maxForce >= forceRequired) {
                     element.className = "stat-row success";
-                    msgElement.innerHTML = `✔️ <strong>Sucesso!</strong> Este indivíduo consegue arrastar a casa sozinho.`;
+                    msgElement.innerHTML = `✔️ <strong>Sucesso!</strong> Este competidor arrasta essa casa sozinho.`;
                     winnersCount++;
                 } else {
                     element.className = "stat-row fail";
-                    msgElement.innerHTML = `❌ <strong>Fracasso.</strong> Força insuficiente. Faltam ${(forceRequired - maxForce).toLocaleString('pt-BR')} N para iniciar o movimento.`;
+                    msgElement.innerHTML = `❌ <strong>Fracasso.</strong> Falta força mecânica. Faltam ${(forceRequired - maxForce).toLocaleString('pt-BR')} N.`;
                 }
             }
 
@@ -474,6 +569,55 @@
         }
 
         if(houseMassInput) houseMassInput.addEventListener('input', calculateAnimalChallenge);
+
+
+        // Lógica Exclusiva da Nova Aba: Desafio do Soco (Quebrar Parede)
+        const wallMassInput = document.getElementById('wall-mass');
+        const interactiveWall = document.getElementById('interactive-wall');
+
+        const punchEnergies = {
+            human: 400,
+            lion: 1800,
+            gorilla: 4500,
+            bear: 11000
+        };
+
+        function calculatePunchChallenge() {
+            if(!wallMassInput) return;
+            const mass = parseFloat(wallMassInput.value) || 0;
+            
+            // Constante física estimada para colapso de alvenaria por joules por kg
+            const energyRequired = Math.round(mass * 15); 
+
+            document.getElementById('required-energy-text').innerText = energyRequired.toLocaleString('pt-BR');
+
+            let crackedCount = 0;
+
+            for (const [creature, energy] of Object.entries(punchEnergies)) {
+                const element = document.getElementById(`punch-${creature}`);
+                if(!element) continue;
+                const msgElement = element.querySelector('.punch-status');
+                
+                if (energy >= energyRequired) {
+                    element.className = "stat-row success";
+                    msgElement.innerHTML = `💥 <strong>DESTRUIU!</strong> Quebrou a parede estrutural com impacto residual de ${(energy - energyRequired).toLocaleString('pt-BR')} Joules.`;
+                    crackedCount++;
+                } else {
+                    element.className = "stat-row fail";
+                    msgElement.innerHTML = `🛡️ <strong>A parede resistiu!</strong> O soco apenas arranhou o concreto. Faltaram ${(energyRequired - energy).toLocaleString('pt-BR')} Joules.`;
+                }
+            }
+
+            if(interactiveWall) {
+                if(crackedCount > 0) {
+                    interactiveWall.classList.add('broken');
+                } else {
+                    interactiveWall.classList.remove('broken');
+                }
+            }
+        }
+
+        if(wallMassInput) wallMassInput.addEventListener('input', calculatePunchChallenge);
     </script>
 </body>
 </html>
