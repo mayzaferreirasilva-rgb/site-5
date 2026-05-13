@@ -24,10 +24,49 @@
         }
 
         .container { max-width: 1000px; margin: auto; }
-        header { text-align: center; padding: 40px 0; }
+        header { text-align: center; padding: 30px 0; }
         
         h1 { color: #fff; margin-bottom: 10px; }
+        h2 { color: #fff; margin-top: 0; }
         .divider { border-bottom: 2px solid #334155; margin: 40px 0; }
+
+        /* Sistema de Abas */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid #334155;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: #2d3748;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
 
         /* Grid e Cards */
         .grid { 
@@ -67,7 +106,7 @@
             margin-bottom: 40px;
         }
 
-        /* Elementos Animados */
+        /* Elementos Animados (Força Aplicada) */
         #box { width: 80px; height: 80px; background: #fbbf24; margin: 20px auto; transition: transform 0.1s; border: 2px solid #d97706; position: relative; }
         .vector { position: absolute; height: 4px; background: #ef4444; top: 50%; transform: translateY(-50%); }
         
@@ -79,9 +118,71 @@
             transition: 0.5s; 
         }
 
+        /* Elementos do Simulador de Animais */
+        .house-simulation-area {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+            min-height: 180px;
+        }
+
+        .track-line {
+            border-bottom: 2px dashed #334155;
+            position: absolute;
+            width: 100%;
+            top: 140px;
+            left: 0;
+        }
+
+        .house-element {
+            width: 90px;
+            height: 70px;
+            background: #f43f5e;
+            position: absolute;
+            left: 50px;
+            top: 70px;
+            border-radius: 4px;
+            transition: left 1s ease-in-out;
+            border: 2px solid #be123c;
+        }
+
+        .house-element::before {
+            content: '';
+            position: absolute;
+            top: -35px;
+            left: -2px;
+            width: 0;
+            height: 0;
+            border-left: 47px solid transparent;
+            border-right: 47px solid transparent;
+            border-bottom: 35px solid #9f1239;
+        }
+
+        .animal-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+            margin-top: 25px;
+        }
+
+        .stat-row {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #6366f1;
+        }
+
+        .stat-row.success { border-left-color: #4ade80; }
+        .stat-row.fail { border-left-color: #f43f5e; }
+
         .controls { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; align-items: center; margin: 20px 0; }
-        input, select { padding: 10px; border-radius: 8px; border: none; background: #334155; color: white; }
+        input, select { padding: 10px; border-radius: 8px; border: none; background: #334155; color: white; font-size: 1rem; }
         input[type="range"] { width: 100%; max-width: 400px; }
+        input[type="number"] { width: 100px; text-align: center; }
         
         .result-text { font-size: 1.5em; font-weight: bold; color: #4ade80; }
     </style>
@@ -89,68 +190,182 @@
 <body>
 
     <div class="container">
-        <!-- PARTE 1: TIPOS DE FORÇAS -->
-        <header>
-            <h1>Tipos de Forças na Física</h1>
-            <p>Conceitos fundamentais da dinâmica.</p>
-        </header>
+        
+        <!-- Menu de Navegação por Abas -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('conceitos')">📖 O que é Força?</button>
+            <button class="tab-btn" onclick="switchTab('laboratorio')">🧪 Laboratório Clássico</button>
+            <button class="tab-btn" onclick="switchTab('desafio')">🐘 Desafio dos Animais</button>
+        </nav>
 
-        <div class="grid">
-            <div class="card">
-                <h3>🍎 Força Peso</h3>
-                <p>Atração gravitacional.<br><span class="formula">P = m · g</span></p>
-            </div>
-            <div class="card">
-                <h3>🧱 Força Normal</h3>
-                <p>Suporte de superfícies.<br><span class="formula">N = P</span></p>
-            </div>
-            <div class="card">
-                <h3>🛷 Força de Atrito</h3>
-                <p>Oposição ao movimento.<br><span class="formula">Fat = μ · N</span></p>
+        <!-- ABA 1: CONCEITOS EXPLICATIVOS -->
+        <div id="conceitos" class="tab-content active">
+            <header>
+                <h1>O que é Força?</h1>
+                <p>A base da mecânica e da movimentação do Universo.</p>
+            </header>
+
+            <section class="card" style="margin-bottom: 30px;">
+                <h2>Definição Científica</h2>
+                <p>Na Física, <strong>Força</strong> é uma grandeza vetorial (possui intensidade, direção e sentido) capaz de alterar o estado de repouso ou de movimento de um corpo, ou ainda, de provocar deformações nele. Em termos simples: é qualquer ação de empurrar, puxar, atrair ou repelir um objeto.</p>
+                <p>A unidade de medida oficial de força no Sistema Internacional (SI) é o <strong>Newton (N)</strong>, batizado em homenagem a Sir Isaac Newton.</p>
+            </section>
+
+            <h2>Principais Tipos de Força na Natureza</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>🍎 Peso (Gravitacional)</h3>
+                    <p>A força invisível gerada por planetas ou astros massivos que puxa todos os corpos em direção ao seu centro energético.</p>
+                </div>
+                <div class="card">
+                    <h3>🧱 Normal (Contato)</h3>
+                    <p>Uma força perpendicular exercida por superfícies de apoio para impedir que os objetos as atravessem.</p>
+                </div>
+                <div class="card">
+                    <h3>🛷 Atrito</h3>
+                    <p>A resistência natural gerada quando duas superfícies entram em contato direto, opondo-se sempre à direção do movimento iminente.</p>
+                </div>
+                <div class="card">
+                    <h3>🏹 Tração / Tensão</h3>
+                    <p>Forças transmitidas através de fios, cabos, cordas ou correntes perfeitamente esticadas sob uma ação de puxar.</p>
+                </div>
+                <div class="card">
+                    <h3>🧲 Magnética / Elétrica</h3>
+                    <p>Forças atuantes à distância originadas por campos eletromagnéticos, gerando efeitos claros de atração ou repulsão mútua.</p>
+                </div>
+                <div class="card">
+                    <h3>🪁 Resistência do Ar</h3>
+                    <p>Uma variante específica de força de atrito gerada quando corpos colidem com partículas gasosas da atmosfera ao se deslocar.</p>
+                </div>
             </div>
         </div>
 
-        <section class="simulator">
-            <h2>Simulador de Força Aplicada</h2>
-            <div id="box"><div id="vector-arrow" class="vector"></div></div>
-            <p>Força Aplicada: <span id="force-val">0</span> N</p>
-            <input type="range" id="force-slider" min="-100" max="100" value="0">
-            <p id="feedback">Repouso.</p>
-        </section>
+        <!-- ABA 2: LABORATÓRIO CLÁSSICO (CÓDIGO ORIGINAL) -->
+        <div id="laboratorio" class="tab-content">
+            <header>
+                <h1>Tipos de Forças na Física</h1>
+                <p>Conceitos fundamentais da dinâmica.</p>
+            </header>
 
-        <div class="divider"></div>
-
-        <!-- PARTE 2: GRAVIDADE INTERPLANETÁRIA -->
-        <header>
-            <h1>Laboratório de Gravidade</h1>
-            <p>Explore seu peso em outros mundos.</p>
-        </header>
-
-        <section class="simulator">
-            <h2>Simulador Interplanetário</h2>
-            <div id="planet-display"></div>
-            
-            <div class="controls">
-                <div>
-                    <label>Sua Massa (kg): </label>
-                    <input type="number" id="mass-input" value="70" min="1">
+            <div class="grid">
+                <div class="card">
+                    <h3>🍎 Força Peso</h3>
+                    <p>Atração gravitacional.<br><span class="formula">P = m · g</span></p>
                 </div>
-                <div>
-                    <label>Planeta: </label>
-                    <select id="planet-selector">
-                        <option value="9.8" data-color="radial-gradient(circle, #3b82f6, #1d4ed8)">Terra (9.8 m/s²)</option>
-                        <option value="1.6" data-color="radial-gradient(circle, #94a3b8, #475569)">Lua (1.6 m/s²)</option>
-                        <option value="3.7" data-color="radial-gradient(circle, #ef4444, #991b1b)">Marte (3.7 m/s²)</option>
-                        <option value="24.8" data-color="radial-gradient(circle, #fbbf24, #92400e)">Júpiter (24.8 m/s²)</option>
-                    </select>
+                <div class="card">
+                    <h3>🧱 Força Normal</h3>
+                    <p>Suporte de superfícies.<br><span class="formula">N = P</span></p>
+                </div>
+                <div class="card">
+                    <h3>🛷 Força de Atrito</h3>
+                    <p>Oposição ao movimento.<br><span class="formula">Fat = μ · N</span></p>
                 </div>
             </div>
-            <p class="result-text">Seu peso seria: <span id="weight-result">686</span> N</p>
-        </section>
+
+            <section class="simulator">
+                <h2>Simulador de Força Aplicada</h2>
+                <div id="box"><div id="vector-arrow" class="vector"></div></div>
+                <p>Força Aplicada: <span id="force-val">0</span> N</p>
+                <input type="range" id="force-slider" min="-100" max="100" value="0">
+                <p id="feedback">Repouso.</p>
+            </section>
+
+            <div class="divider"></div>
+
+            <header>
+                <h1>Laboratório de Gravidade</h1>
+                <p>Explore seu peso em outros mundos.</p>
+            </header>
+
+            <section class="simulator">
+                <h2>Simulador Interplanetário</h2>
+                <div id="planet-display"></div>
+                
+                <div class="controls">
+                    <div>
+                        <label>Sua Massa (kg): </label>
+                        <input type="number" id="mass-input" value="70" min="1">
+                    </div>
+                    <div>
+                        <label>Planeta: </label>
+                        <select id="planet-selector">
+                            <option value="9.8" data-color="radial-gradient(circle, #3b82f6, #1d4ed8)">Terra (9.8 m/s²)</option>
+                            <option value="1.6" data-color="radial-gradient(circle, #94a3b8, #475569)">Lua (1.6 m/s²)</option>
+                            <option value="3.7" data-color="radial-gradient(circle, #ef4444, #991b1b)">Marte (3.7 m/s²)</option>
+                            <option value="24.8" data-color="radial-gradient(circle, #fbbf24, #92400e)">Júpiter (24.8 m/s²)</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="result-text">Seu peso seria: <span id="weight-result">686</span> N</p>
+            </section>
+        </div>
+
+        <!-- ABA 3: NOVO SIMULADOR DE ANIMAIS -->
+        <div id="desafio" class="tab-content">
+            <header>
+                <h1>Quem Consegue Mover a Casa?</h1>
+                <p>Insira a massa da casa e compare o limite de tração da força humana versus o reino animal.</p>
+            </header>
+
+            <section class="simulator">
+                <h2>Mecanismo de Tração Animal</h2>
+                
+                <div class="controls">
+                    <div>
+                        <label>Massa total da Casa (em kg): </label>
+                        <input type="number" id="house-mass" value="1500" min="50" step="50">
+                    </div>
+                </div>
+
+                <div class="house-simulation-area">
+                    <div class="track-line"></div>
+                    <div id="interactive-house" class="house-element"></div>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <strong>Coeficiente de Atrito da Superfície (Atrito Estático):</strong> 
+                    <span class="formula">μe = 0.50</span>
+                    <p>Força Mínima necessária para quebrar a inércia: <span id="required-force-text" style="color:#fbbf24; font-weight:bold;">0</span> Newtons.</p>
+                </div>
+
+                <div class="animal-stats">
+                    <div id="stat-human" class="stat-row">
+                        <strong>👨 Humano Adulto Comum:</strong> Força Máxima de Empurrão/Puxão ≈ <strong>400 N</strong>
+                        <div class="status-msg"></div>
+                    </div>
+                    <div id="stat-horse" class="stat-row">
+                        <strong>🐎 Cavalo de Tração:</strong> Força Máxima Operacional ≈ <strong>4.500 N</strong>
+                        <div class="status-msg"></div>
+                    </div>
+                    <div id="stat-ox" class="stat-row">
+                        <strong>🐂 Boi Carreteiro:</strong> Força Máxima Constante ≈ <strong>6.000 N</strong>
+                        <div class="status-msg"></div>
+                    </div>
+                    <div id="stat-elephant" class="stat-row">
+                        <strong>🐘 Elefante Asiático:</strong> Força Máxima Absoluta ≈ <strong>30.000 N</strong>
+                        <div class="status-msg"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
     </div>
 
     <script>
-        // Lógica do Simulador de Força (Caixa)
+        // Sistema de Abas (Navegação)
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if(tabId === 'desafio') {
+                calculateAnimalChallenge();
+            }
+        }
+
+        // Lógica do Simulador de Força Clássica (Caixa)
         const slider = document.getElementById('force-slider');
         const box = document.getElementById('box');
         const arrow = document.getElementById('vector-arrow');
@@ -193,6 +408,63 @@
 
         massInput.addEventListener('input', updateWeight);
         planetSelector.addEventListener('change', updateWeight);
+
+
+        // Lógica Exclusiva da Terceira Aba: Desafio dos Animais
+        const houseMassInput = document.getElementById('house-mass');
+        const interactiveHouse = document.getElementById('interactive-house');
+
+        const animalForces = {
+            human: 400,
+            horse: 4500,
+            ox: 6000,
+            elephant: 30000
+        };
+
+        function calculateAnimalChallenge() {
+            const mass = parseFloat(houseMassInput.value) || 0;
+            const g = 9.8; 
+            const mu = 0.50; // Coeficiente de atrito estático
+            
+            // Força Peso da casa = Massa * Gravidade
+            const weightForce = mass * g;
+            // Força de atrito estático limite = m * g * mu
+            const forceRequired = Math.round(weightForce * mu);
+
+            document.getElementById('required-force-text').innerText = forceRequired.toLocaleString('pt-BR');
+
+            let bestForce = 0;
+            let winnersCount = 0;
+
+            // Avaliar o desempenho de cada entidade
+            for (const [animal, maxForce] of Object.entries(animalForces)) {
+                const element = document.getElementById(`stat-${animal}`);
+                const msgElement = element.querySelector('.status-msg');
+                
+                if (maxForce >= forceRequired) {
+                    element.className = "stat-row success";
+                    msgElement.innerHTML = `✔️ <strong>Sucesso!</strong> Este indivíduo consegue arrastar a casa sozinho.`;
+                    winnersCount++;
+                    if (maxForce > bestForce) bestForce = maxForce;
+                } else {
+                    element.className = "stat-row fail";
+                    msgElement.innerHTML = `❌ <strong>Fracasso.</strong> Força insuficiente. Faltam ${(forceRequired - maxForce).toLocaleString('pt-BR')} N para iniciar o movimento.`;
+                }
+            }
+
+            // Animação Visual da Casa baseada na maior força bem-sucedida
+            if(winnersCount > 0) {
+                interactiveHouse.style.left = "calc(100% - 150px)";
+                interactiveHouse.style.backgroundColor = "#4ade80"; // Verde para movimento livre
+                interactiveHouse.style.borderColor = "#15803d";
+            } else {
+                interactiveHouse.style.left = "50px";
+                interactiveHouse.style.backgroundColor = "#f43f5e"; // Vermelho estagnado
+                interactiveHouse.style.borderColor = "#be123c";
+            }
+        }
+
+        houseMassInput.addEventListener('input', calculateAnimalChallenge);
     </script>
 </body>
 </html>
